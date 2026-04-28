@@ -44,10 +44,8 @@ class ListVehicles extends ComponentBase
     }
     protected function loadCars($search = '', $transmission = '', $model = '')
     {
-        $cacheKey = 'vehicles_' . md5(json_encode([$search, $transmission, $model]));
-        $vehicles = Cache::remember($cacheKey, now()->addHours(1), function () use ($search, $transmission, $model) {
-            $query = Vehicles::with('types')->orderBy('order_view', 'asc');
-            return $vehicles = $query->get();
+        $vehicles = Cache::remember('vehicles_all', now()->addHours(1), function () {
+            return Vehicles::with('types')->orderBy('order_view', 'asc')->get();
         });
         $filteredVehicles = $vehicles->filter(function ($vehicle) use ($search, $transmission, $model) {
             $matchesSearch = !$search || stripos($vehicle->name, $search) !== false;
